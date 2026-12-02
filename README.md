@@ -1,5 +1,5 @@
 # Ex.06 Design of a Standard Calculator
-## Date:
+## Date: 02/12/2026
 
 ## AIM:
 To design a web application for a standard calculator with minimum five operations using JavaScript.
@@ -24,9 +24,366 @@ Validate the HTML and CSS code.
 ### Step 6:
 Publish the website in Localhost.
 
-## PROGRAM :
+## PROGRAM : 
+```
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Calculator -->
+    <div class="calculator">
+
+        <h2>Calculator</h2>
+
+        <!-- Display -->
+        <div class="display">
+            <div id="previous"></div>
+            <input type="text" id="result" value="0" readonly>
+        </div>
+
+        <!-- Calculator Buttons -->
+        <div class="buttons">
+
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="delete" onclick="deleteLast()">DEL</button>
+            <button class="operator" onclick="appendOperator('%')">%</button>
+            <button class="operator" onclick="appendOperator('/')">÷</button>
+
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('-')">−</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+
+            <button onclick="appendNumber('0')">0</button>
+            <button onclick="appendDecimal()">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+
+        </div>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>
+
+```
+```
+
+/* Global Settings */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body */
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Calculator Container */
+.calculator {
+    width: 330px;
+    padding: 25px;
+    background: #1e293b;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Heading */
+h2 {
+    text-align: center;
+    color: white;
+    margin-bottom: 20px;
+}
+
+/* Display */
+.display {
+    background: #0f172a;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    min-height: 85px;
+    text-align: right;
+}
+
+/* Previous Calculation */
+#previous {
+    color: #94a3b8;
+    font-size: 14px;
+    min-height: 20px;
+}
+
+/* Result Display */
+#result {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    text-align: right;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+/* Buttons Grid */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+/* Common Button Style */
+button {
+    height: 55px;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #475569;
+    transform: scale(1.05);
+}
+
+/* Operator Buttons */
+.operator {
+    background: #2563eb;
+}
+
+.operator:hover {
+    background: #1d4ed8;
+}
+
+/* Clear Button */
+.clear {
+    background: #dc2626;
+}
+
+.clear:hover {
+    background: #b91c1c;
+}
+
+/* Delete Button */
+.delete {
+    background: #d97706;
+}
+
+.delete:hover {
+    background: #b45309;
+}
+
+/* Equal Button */
+.equal {
+    background: #16a34a;
+    grid-column: span 2;
+}
+
+.equal:hover {
+    background: #15803d;
+}
+
+/* Mobile Responsive */
+@media (max-width: 400px) {
+
+    .calculator {
+        width: 90%;
+        padding: 18px;
+    }
+
+}
+
+```
+```
+
+let expression = "";
+let justCalculated = false;
+
+const result = document.getElementById("result");
+const previous = document.getElementById("previous");
+
+// Display Numbers
+function appendNumber(number) {
+
+    if (justCalculated) {
+        expression = "";
+        justCalculated = false;
+    }
+
+    expression += number;
+    updateDisplay();
+}
+
+// Display Operators
+function appendOperator(operator) {
+
+    if (justCalculated) {
+        justCalculated = false;
+    }
+
+    if (expression === "" && operator !== "-") {
+        return;
+    }
+
+    if (/[+\-*/%]$/.test(expression)) {
+        expression = expression.slice(0, -1);
+    }
+
+    expression += operator;
+    updateDisplay();
+}
+
+// Add Decimal Point
+function appendDecimal() {
+
+    if (justCalculated) {
+        expression = "";
+        justCalculated = false;
+    }
+
+    const currentNumber = expression.split(/[+\-*/%]/).pop();
+
+    if (!currentNumber.includes(".")) {
+        expression += currentNumber === "" ? "0." : ".";
+    }
+
+    updateDisplay();
+}
+
+// Update Calculator Screen
+function updateDisplay() {
+    result.value = expression || "0";
+}
+
+// Clear Calculator
+function clearDisplay() {
+
+    expression = "";
+    previous.textContent = "";
+    justCalculated = false;
+
+    updateDisplay();
+}
+
+// Delete Last Character
+function deleteLast() {
+
+    if (justCalculated) {
+        clearDisplay();
+        return;
+    }
+
+    expression = expression.slice(0, -1);
+    updateDisplay();
+}
+
+// Calculate Result
+function calculate() {
+
+    if (expression === "") return;
+
+    try {
+
+        if (!/^[0-9+\-*/%.() ]+$/.test(expression)) {
+            throw new Error("Invalid expression");
+        }
+
+        if (/[+\-*/%.]$/.test(expression)) {
+            throw new Error("Incomplete expression");
+        }
+
+        const answer = Function(
+            '"use strict"; return (' + expression + ')'
+        )();
+
+        if (!Number.isFinite(answer)) {
+            throw new Error("Cannot divide by zero");
+        }
+
+        previous.textContent = expression + " =";
+
+        expression = String(
+            Number.parseFloat(answer.toPrecision(12))
+        );
+
+        result.value = expression;
+        justCalculated = true;
+
+    } catch (error) {
+
+        result.value = error.message === "Cannot divide by zero"
+            ? "Cannot divide by 0"
+            : "Invalid Input";
+
+        expression = "";
+        justCalculated = true;
+    }
+}
+
+// Keyboard Support
+document.addEventListener("keydown", function(event) {
+
+    const key = event.key;
+
+    if (/^[0-9]$/.test(key)) {
+        appendNumber(key);
+    }
+
+    else if (["+", "-", "*", "/", "%"].includes(key)) {
+        appendOperator(key);
+    }
+
+    else if (key === ".") {
+        appendDecimal();
+    }
+
+    else if (key === "Enter" || key === "=") {
+        calculate();
+    }
+
+    else if (key === "Backspace") {
+        deleteLast();
+    }
+
+    else if (key === "Escape") {
+        clearDisplay();
+    }
+
+});
+
+```
 ## OUTPUT:
+<img width="1195" height="903" alt="Screenshot 2026-12-02 072324" src="https://github.com/user-attachments/assets/fdc86da0-f2d9-44ab-9c88-01b9162b49a2" />
 
 ## RESULT:
 The program for designing a standard calculator using HTML, CSS and JavaScript is executed successfully.
